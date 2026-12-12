@@ -7,6 +7,12 @@ below is listed by date under "Unreleased".
 
 ## [Unreleased]
 
+### 2026-12-12
+
+- Fixed the web page's link check: `goo.gl`, `rb.gy`, `is.gd` and `shorturl.at` links written without `http` were not detected, and a shortener behind `www.` got no warning.
+- The link check now reports the real destination of addresses such as `https://bank.example@other-site` and flags Greek or Cyrillic letters in an address. The model's scores are unchanged.
+- Added tests for the link check and run them in CI (Node 22).
+
 ### 2026-11-26
 
 - Added issue forms (bug report, misclassified message, feature request), disabled blank issues, pointed security reports to private advisories and added a pull request template.

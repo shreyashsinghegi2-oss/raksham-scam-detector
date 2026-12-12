@@ -11,7 +11,7 @@ python3 -m venv .venv && .venv/bin/pip install -e ".[dev]"
 
 A `Makefile` wraps the common commands: `make install`, `make test`, `make lint`, `make typecheck`, `make train` and `make serve` (`make help` lists them). Code is linted with [ruff](https://docs.astral.sh/ruff/) (`make lint`) and type-checked with [mypy](https://mypy.readthedocs.io/) (`make typecheck`); to run it before every commit, use `pip install pre-commit && pre-commit install`.
 
-Tests that need the training data skip themselves when it is missing, so the suite runs on a clean clone. CI runs lint, the type check and tests on Python 3.10 and 3.12, and builds the web app in `web/`.
+Tests that need the training data skip themselves when it is missing, so the suite runs on a clean clone. CI runs lint, the type check and tests on Python 3.10 and 3.12, and tests and builds the web app in `web/` (`cd web && npm test`, Node 22.6 or newer).
 
 ## What helps most
 
