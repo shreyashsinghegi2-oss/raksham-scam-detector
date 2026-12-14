@@ -108,9 +108,12 @@ def main() -> None:
     dev, test = data.dev_and_test(df)
     overlap = set(dev["template_id"]) & set(test["template_id"])
     assert not overlap, f"test templates also appear in development data: {sorted(overlap)[:5]}"
-    extra = data.load_external(set(df["text"]))
-    if not args.external:
-        extra = extra.iloc[:0]  # same columns and types, no rows
+    if args.external:
+        extra = data.load_external(set(df["text"]))
+        if not data.EXTERNAL_PATH.exists():
+            print(f"note: {data.EXTERNAL_PATH.name} not found, using only the extra_*.csv files")
+    else:  # the default needs no external files at all
+        extra = pd.DataFrame({"text": pd.Series(dtype=str), "label": pd.Series(dtype=int)})
     print(f"{len(df)} messages, {df['template_id'].nunique()} templates; development {len(dev)}, test {len(test)}, no shared templates; {len(extra)} external messages used for fitting only")
 
     # 1. Choose the model and thresholds on development data only.

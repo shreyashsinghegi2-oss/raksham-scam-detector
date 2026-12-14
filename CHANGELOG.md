@@ -7,6 +7,11 @@ below is listed by date under "Unreleased".
 
 ## [Unreleased]
 
+### 2026-12-14
+
+- Fixed `raksham-train` (and so `make train` and the Docker build) crashing with `FileNotFoundError` when the optional `data/external/uci_sms_spam.tsv` was absent. The default run no longer reads any external file, and `--external` also works with only your own `extra_*.csv` files.
+- Added tests for both cases, including an end-to-end training run on a tiny made-up dataset, so they run in CI without the private data.
+
 ### 2026-12-12
 
 - Fixed the web page's link check: `goo.gl`, `rb.gy`, `is.gd` and `shorturl.at` links written without `http` were not detected, and a shortener behind `www.` got no warning.

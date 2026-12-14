@@ -31,17 +31,23 @@ def test_external_data_is_clean_and_does_not_overlap():
     assert not set(ext["text"]) & set(df["text"])
 
 
-@needs_external
 def test_extra_csv_files_are_picked_up_and_validated(tmp_path, monkeypatch):
-    import shutil
-
-    import pytest
-
-    shutil.copy(data.EXTERNAL_PATH, tmp_path / "uci_sms_spam.tsv")
-    monkeypatch.setattr(data, "EXTERNAL_PATH", tmp_path / "uci_sms_spam.tsv")
+    uci = tmp_path / "uci_sms_spam.tsv"
+    uci.write_text("ham\tSee you at home\nspam\tWin a free prize now\n", encoding="utf-8")
+    monkeypatch.setattr(data, "EXTERNAL_PATH", uci)
     base = len(data.load_external())
     (tmp_path / "extra_mine.csv").write_text('text,label\n"Your parcel is held, pay Rs 50 now",1\nSee you at 6,0\n', encoding="utf-8")
     assert len(data.load_external()) == base + 2
     (tmp_path / "extra_bad.csv").write_text("message,verdict\nhello,spam\n", encoding="utf-8")
     with pytest.raises(ValueError):
         data.load_external()
+
+
+def test_external_data_works_without_the_uci_file(tmp_path, monkeypatch):
+    monkeypatch.setattr(data, "EXTERNAL_PATH", tmp_path / "uci_sms_spam.tsv")
+    with pytest.raises(FileNotFoundError, match="no external data"):
+        data.load_external()
+    (tmp_path / "extra_mine.csv").write_text("text,label\nPay the fee now,1\nSee you at 6,0\nSee you at 6,0\nAlready seen,0\n", encoding="utf-8")
+    out = data.load_external({"Already seen"})
+    assert out["text"].tolist() == ["Pay the fee now", "See you at 6"]
+    assert out["label"].tolist() == [1, 0]

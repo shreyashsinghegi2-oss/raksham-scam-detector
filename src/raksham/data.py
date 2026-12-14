@@ -27,15 +27,15 @@ def dev_and_test(df: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame]:
 
 
 def load_external(exclude_texts: Collection[str] = frozenset()) -> pd.DataFrame:
-    """The UCI SMS Spam Collection, plus any data/external/extra_*.csv, as optional extra training data (label 1 = spam, 0 = ham), deduplicated and with any
+    """The UCI SMS Spam Collection and any data/external/extra_*.csv, whichever are present, as optional extra training data (label 1 = spam, 0 = ham), deduplicated and with any
     text already in the Raksham data removed. It is English SMS from the UK and Singapore, not Indian fraud:
     it only widens the range of genuine and promotional messages the model has seen. See data/external/README.md."""
-    df = pd.read_csv(EXTERNAL_PATH, sep="\t", header=None, names=["name", "text"], quoting=csv.QUOTE_NONE, encoding="utf-8")
-    df["text"] = df["text"].astype(str).str.strip()
-    df = df.drop_duplicates("text")
-    df = df[~df["text"].isin(exclude_texts)]
-    df["label"] = (df["name"] == "spam").astype(int)
-    frames = [df[["text", "label"]]]
+    frames = []
+    if EXTERNAL_PATH.exists():
+        df = pd.read_csv(EXTERNAL_PATH, sep="\t", header=None, names=["name", "text"], quoting=csv.QUOTE_NONE, encoding="utf-8")
+        df["text"] = df["text"].astype(str).str.strip()
+        df["label"] = (df["name"] == "spam").astype(int)
+        frames.append(df[["text", "label"]])
     for path in sorted(EXTERNAL_PATH.parent.glob("extra_*.csv")):  # your own data: columns text,label (1 = scam, 0 = genuine)
         extra = pd.read_csv(path, encoding="utf-8-sig", keep_default_na=False)  # a message that is literally "NA" or "null" is text, not a missing value
         if not {"text", "label"} <= set(extra.columns) or not set(extra["label"].unique()) <= {0, 1}:
@@ -43,6 +43,8 @@ def load_external(exclude_texts: Collection[str] = frozenset()) -> pd.DataFrame:
         extra["text"] = extra["text"].astype(str).str.strip()
         extra = extra[extra["text"] != ""]
         frames.append(extra[["text", "label"]])
+    if not frames:
+        raise FileNotFoundError(f"no external data: add {EXTERNAL_PATH.name} or extra_<name>.csv to {EXTERNAL_PATH.parent} (see its README.md)")
     out = pd.concat(frames).drop_duplicates("text")
     out = out[~out["text"].isin(exclude_texts)]
     return out.reset_index(drop=True)
