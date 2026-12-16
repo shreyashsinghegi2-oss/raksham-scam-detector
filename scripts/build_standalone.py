@@ -22,13 +22,17 @@ def b64(array: np.ndarray, dtype) -> str:
     return base64.b64encode(np.ascontiguousarray(array, dtype=dtype).tobytes()).decode("ascii")
 
 
-def main() -> None:
+def model_data() -> dict:
+    """The exported model in the form scorer.js reads: JSON with the weight arrays as base64."""
     meta = json.loads((MODEL / "meta.json").read_text(encoding="utf-8"))
     vocabs = json.loads((MODEL / "vocab.json").read_text(encoding="utf-8"))
     with np.load(MODEL / "weights.npz") as w:
         arrays = {k: b64(w[k], np.float32 if k == "type_coef" else np.float64) for k in w.files}
-    data = {"meta": meta, "vocabs": vocabs, "arrays": arrays}
+    return {"meta": meta, "vocabs": vocabs, "arrays": arrays}
 
+
+def main() -> None:
+    data = model_data()
     dist = ROOT / "dist"
     dist.mkdir(exist_ok=True)
     (dist / "data.json").write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")

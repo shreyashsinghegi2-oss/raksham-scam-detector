@@ -7,6 +7,11 @@ below is listed by date under "Unreleased".
 
 ## [Unreleased]
 
+### 2026-12-16
+
+- Fixed the standalone browser page's scorer (`scripts/scorer.js`) missing scams written in styled Unicode letters: a test message scored 0.999 by the Python scorer scored 0.231 and was shown as genuine. It now applies the same NFKC step as the Python scorers and splits on the same whitespace characters.
+- Added a test that compares the JavaScript and Python scorers on the committed model, so it runs in CI without the private data.
+
 ### 2026-12-14
 
 - Fixed `raksham-train` (and so `make train` and the Docker build) crashing with `FileNotFoundError` when the optional `data/external/uci_sms_spam.tsv` was absent. The default run no longer reads any external file, and `--external` also works with only your own `extra_*.csv` files.

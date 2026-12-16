@@ -41,6 +41,7 @@ ignore = ["E501", "B905"]
 "deploy/api/index.py" = ["E402", "I001"]
 "scripts/*.py" = ["E402", "I001"]
 "tests/test_deploy_app.py" = ["E402", "I001"]
+"tests/test_scorer_js.py" = ["E402", "I001"]
 
 [tool.ruff.lint.isort]
 known-first-party = ["raksham"]

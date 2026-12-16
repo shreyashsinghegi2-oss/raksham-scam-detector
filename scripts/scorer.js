@@ -4,6 +4,8 @@
   "use strict";
   const WORD_CHAR = /[\p{L}\p{N}_]/u; // Python's \w for text: letters, digits and underscore (not combining vowel signs)
   const TYPE_MIN_CONFIDENCE = 0.5;
+  // What Python's str.split() treats as whitespace. JavaScript's \s also takes U+FEFF and leaves out U+001C-001F and U+0085.
+  const PY_SPACE = /[\t-\r\x1c- \x85\xa0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000]+/;
 
   function wordGrams(text, lo, hi) {
     const tokens = [];
@@ -18,7 +20,7 @@
 
   function charWbGrams(text, lo, hi) {
     const grams = [];
-    for (const raw of text.toLowerCase().split(/\s+/)) {
+    for (const raw of text.toLowerCase().split(PY_SPACE)) {
       if (!raw) continue;
       const word = Array.from(" " + raw + " ");
       for (let n = lo; n <= hi; n++) {
@@ -64,6 +66,8 @@
     return { idx, val };
   }
 
+  const plain = (text) => text.normalize("NFKC"); // fancy-font letters (𝙮𝙤𝙪𝙧) become plain ones, as in _lite.py
+
   function createScorer(data) {
     const meta = data.meta;
     const arrays = {};
@@ -106,7 +110,8 @@
 
     function predict(texts, strict) {
       const threshold = meta.thresholds[strict ? "strict" : "balanced"];
-      return texts.map((text) => {
+      return texts.map((raw) => {
+        const text = plain(raw);
         const { idx, val } = vector(det, text);
         const p = probability(idx, val);
         const item = { verdict: p >= threshold ? "scam" : "genuine", scam_probability: Math.round(p * 1000) / 1000, threshold };
@@ -124,7 +129,7 @@
       });
     }
 
-    return { predict, meta, rawProbability: (text) => { const v = vector(det, text); return probability(v.idx, v.val); } };
+    return { predict, meta, rawProbability: (text) => { const v = vector(det, plain(text)); return probability(v.idx, v.val); } };
   }
 
   const api = { createScorer };
