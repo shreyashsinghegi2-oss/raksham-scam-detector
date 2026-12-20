@@ -7,6 +7,12 @@ below is listed by date under "Unreleased".
 
 ## [Unreleased]
 
+### 2026-12-20
+
+- Fixed `docker build` failing on a fresh clone: the Dockerfile trained the model during the build, which needs the private dataset. The default `Dockerfile` now serves the committed NumPy-only model (`GET /api/health`, `POST /api/predict`) and needs no data.
+- Kept the old behaviour as `Dockerfile.full` for people who have the dataset.
+- CI now builds the image and sends it a health check and a prediction request.
+
 ### 2026-12-16
 
 - Fixed the standalone browser page's scorer (`scripts/scorer.js`) missing scams written in styled Unicode letters: a test message scored 0.999 by the Python scorer scored 0.231 and was shown as genuine. It now applies the same NFKC step as the Python scorers and splits on the same whitespace characters.

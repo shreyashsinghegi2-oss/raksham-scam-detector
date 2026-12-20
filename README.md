@@ -60,7 +60,8 @@ curl -X POST localhost:8000/predict -H "x-api-key: choose-a-long-secret" -H "con
 - `POST /predict` takes 1 to 50 messages of up to 2,000 characters and returns one result per message, in order, without echoing the text.
 - Set `RAKSHAM_API_KEY` to require an `x-api-key` header. Without it the endpoint is open, so do that only on a private network.
 - Messages are scored in memory. The app does not store them and does not log request bodies. Put the service behind HTTPS (your host or a proxy) because messages can contain personal details.
-- Container: `docker build -t raksham-scam-detector .` trains the model during the build, so the image is self-contained. It runs as a non-root user and listens on port 8000. The Dockerfile has not been built in this repository's sandbox because the Docker daemon was not running there; run the build once before relying on it.
+- Container: `docker build -t raksham-scam-detector .` builds from a clean clone. It serves the committed NumPy-only model from `deploy/model/` (no dataset needed), runs as a non-root user and listens on port 8000. Its routes are `GET /api/health` and `POST /api/predict` (the same as the Vercel app). CI builds the image and sends it a request on every push.
+- To bake in a model trained on your own copy of the dataset instead, build `Dockerfile.full`: `docker build -f Dockerfile.full -t raksham-scam-detector-full .`. It needs `data/raksham_scam_dataset.csv`, serves `GET /health` and `POST /predict`, and has not been built or tested, in CI or elsewhere, because the data is private.
 - Any host that runs a container works (Cloud Run, Fly.io, Render, a VM). One small instance is enough: scoring takes milliseconds.
 
 ## How it works

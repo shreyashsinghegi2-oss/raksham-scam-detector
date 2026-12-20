@@ -47,3 +47,20 @@ jobs:
       - run: npm ci
       - run: npm test
       - run: npm run build
+
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build image
+        run: docker build -t raksham-scam-detector .
+      - name: Smoke test
+        run: |
+          docker run -d --name raksham -p 8000:8000 -e RAKSHAM_API_KEY=ci-test-key raksham-scam-detector
+          for i in $(seq 1 30); do curl -fs localhost:8000/api/health > health.json && break; sleep 1; done
+          cat health.json
+          grep -q '"status":"ok"' health.json
+          test "$(curl -s -o /dev/null -w '%{http_code}' -X POST localhost:8000/api/predict -H 'content-type: application/json' -d '{"messages":["hi"]}')" = 401
+          curl -fs -X POST localhost:8000/api/predict -H 'x-api-key: ci-test-key' -H 'content-type: application/json' \
+            -d '{"messages":["Your KYC has expired. Share the OTP now or your account will be blocked."]}' | tee predict.json
+          grep -q '"verdict":"scam"' predict.json
